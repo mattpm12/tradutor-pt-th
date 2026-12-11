@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
 <title>Tradutor ao vivo PT ⇄ TH</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b18;--mute:#77746b;--line:#e3e0d6;--pt:#1f7a4d;--pt-bg:#e4f3ea;--th:#b3401f;--th-bg:#fbe9e2}
@@ -81,12 +82,28 @@ async function translate(q,from){
   const to=from==="pt"?"th":"pt";
   try{return await gtx(q,from,to)}catch(e){return await mm(q,from,to)}
 }
+const player=new Audio();player.preload="auto";
+const SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlock(){try{player.src=SILENT;player.play().catch(()=>{})}catch(e){}try{speechSynthesis.cancel();speechSynthesis.speak(new SynthesisUtteranceSafe(""))}catch(e){}}
+function SynthesisUtteranceSafe(t){return new SpeechSynthesisUtterance(t)}
+function findVoice(lang){
+  const p=lang==="th"?"th":"pt";
+  return (window.speechSynthesis?speechSynthesis.getVoices():[]).find(v=>v.lang.replace("_","-").toLowerCase().startsWith(p));
+}
+function cloudSpeak(text,lang){
+  player.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+(lang==="th"?"th":"pt-BR")+"&q="+encodeURIComponent(text.slice(0,190));
+  player.play().catch(()=>note("O navegador bloqueou o som. Toque em 'Ouvir de novo'."));
+}
 function speak(text,lang){
-  if(!("speechSynthesis" in window)||!text)return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang=BCP[lang];
-  const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(lang==="th"?"th":"pt"));
-  if(v)u.voice=v;speechSynthesis.speak(u);
+  if(!text)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  player.pause();
+  const v=findVoice(lang);
+  if(v&&"speechSynthesis" in window){
+    const u=new SpeechSynthesisUtterance(text);u.lang=BCP[lang];u.voice=v;
+    u.onerror=()=>cloudSpeak(text,lang);
+    speechSynthesis.speak(u);
+  }else cloudSpeak(text,lang);
 }
 async function run(text,from){
   text=text.trim();if(!text)return;
@@ -111,7 +128,7 @@ function listen(l){
   if(!SR){note("Este navegador não tem reconhecimento de voz. Use Safari ou Chrome.");return}
   if(side===l){rec&&rec.stop();return}
   if(side)return;
-  try{speechSynthesis.cancel();const w=new SpeechSynthesisUtterance("");speechSynthesis.speak(w)}catch(e){}
+  unlock();
   heard="";note("");
   rec=new SR();rec.lang=BCP[l];rec.interimResults=true;rec.continuous=false;
   rec.onresult=e=>{
@@ -123,7 +140,7 @@ function listen(l){
   setSide(l);rec.start();
 }
 document.querySelectorAll(".mic").forEach(b=>b.onclick=()=>listen(b.dataset.l));
-$("form").onsubmit=e=>{e.preventDefault();const v=$("txt").value;$("txt").value="";run(v,$("from").value)};
+$("form").onsubmit=e=>{e.preventDefault();unlock();const v=$("txt").value;$("txt").value="";run(v,$("from").value)};
 $("auto").onclick=e=>{autoSpeak=!autoSpeak;e.currentTarget.setAttribute("aria-pressed",autoSpeak);if(!autoSpeak)speechSynthesis.cancel()};
 $("clear").onclick=()=>document.querySelectorAll(".msg").forEach(x=>x.remove());
 if(!SR){$("micPt").disabled=$("micTh").disabled=true;note("Sem reconhecimento de voz neste navegador. Abra no Safari ou Chrome.")}
