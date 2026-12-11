@@ -94,15 +94,29 @@ function cloudSpeak(text,lang){
   player.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+(lang==="th"?"th":"pt-BR")+"&q="+encodeURIComponent(text.slice(0,190));
   player.play().catch(()=>note("O navegador bloqueou o som. Toque em 'Ouvir de novo'."));
 }
+let muted=false,muteTimer=null;
+function hold(on){
+  clearTimeout(muteTimer);
+  if(on){muted=true;muteTimer=setTimeout(()=>{muted=false;note("")},20000)}
+  else muteTimer=setTimeout(()=>{muted=false;note("")},700);
+}
+function cloudSpeak(text,lang){
+  player.onended=()=>hold(false);
+  player.onerror=()=>{hold(false);note("Não consegui tocar o áudio da tradução.")};
+  player.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+(lang==="th"?"th":"pt-BR")+"&q="+encodeURIComponent(text.slice(0,190));
+  player.play().catch(()=>{hold(false);note("O navegador bloqueou o som. Toque em 'Ouvir de novo'.")});
+}
 function speak(text,lang){
   if(!text)return;
-  try{speechSynthesis.cancel()}catch(e){}
+  hold(true);note("🔊 falando…");
   player.pause();
   const v=findVoice(lang);
   if(v&&"speechSynthesis" in window){
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);u.lang=BCP[lang];u.voice=v;
+    u.onend=()=>hold(false);
     u.onerror=()=>cloudSpeak(text,lang);
-    speechSynthesis.speak(u);
+    setTimeout(()=>speechSynthesis.speak(u),60);
   }else cloudSpeak(text,lang);
 }
 async function run(text,from){
@@ -126,18 +140,35 @@ function setSide(s){
 }
 function listen(l){
   if(!SR){note("Este navegador não tem reconhecimento de voz. Use Safari ou Chrome.");return}
-  if(side===l){rec&&rec.stop();return}
+  if(side===l){wantOn=false;rec&&rec.stop();return}
   if(side)return;
-  unlock();
-  heard="";note("");
-  rec=new SR();rec.lang=BCP[l];rec.interimResults=true;rec.continuous=false;
+  unlock();note("");
+  wantOn=true;setSide(l);startRec(l);
+}
+let wantOn=false;
+function startRec(l){
+  rec=new SR();rec.lang=BCP[l];rec.interimResults=true;rec.continuous=true;
   rec.onresult=e=>{
-    let t="";for(const r of e.results)t+=r[0].transcript;
-    heard=t;$("live").textContent=t;
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const r=e.results[i];
+      if(muted)continue;
+      if(r.isFinal){const t=r[0].transcript.trim();if(t)run(t,l)}
+      else interim+=r[0].transcript;
+    }
+    $("live").textContent=muted?"":interim;
   };
-  rec.onerror=e=>{note(e.error==="not-allowed"||e.error==="service-not-allowed"?"Permita o microfone nos ajustes do navegador.":e.error==="no-speech"?"Não ouvi nada. Tente de novo.":"Erro: "+e.error)};
-  rec.onend=()=>{const t=heard;setSide(null);$("live").textContent="";if(t)run(t,l)};
-  setSide(l);rec.start();
+  rec.onerror=e=>{
+    if(e.error==="no-speech"||e.error==="aborted")return;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){wantOn=false;note("Permita o microfone nos ajustes do navegador.")}
+    else note("Erro do microfone: "+e.error);
+  };
+  rec.onend=()=>{
+    $("live").textContent="";
+    if(wantOn)setTimeout(()=>{if(wantOn){try{startRec(l)}catch(x){setSide(null);wantOn=false}}},150);
+    else setSide(null);
+  };
+  rec.start();
 }
 document.querySelectorAll(".mic").forEach(b=>b.onclick=()=>listen(b.dataset.l));
 $("form").onsubmit=e=>{e.preventDefault();unlock();const v=$("txt").value;$("txt").value="";run(v,$("from").value)};
