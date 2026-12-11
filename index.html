@@ -6,27 +6,29 @@
 <meta name="referrer" content="no-referrer">
 <link rel="preconnect" href="https://translate.googleapis.com">
 <link rel="preconnect" href="https://translate.google.com">
-<title>Tradutor ao vivo PT ⇄ TH</title>
+<title>Tradutor ao vivo</title>
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b18;--mute:#77746b;--line:#e3e0d6;--pt:#1f7a4d;--pt-bg:#e4f3ea;--th:#b3401f;--th-bg:#fbe9e2}
-@media (prefers-color-scheme:dark){:root{--bg:#14130f;--card:#1e1d18;--ink:#f1efe7;--mute:#9a978b;--line:#33312a;--pt:#6fd29c;--pt-bg:#17301f;--th:#ff9a76;--th-bg:#3a1f16}}
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b18;--mute:#77746b;--line:#e3e0d6;--a:#1f7a4d;--a-bg:#e4f3ea;--b:#b3401f;--b-bg:#fbe9e2}
+@media (prefers-color-scheme:dark){:root{--bg:#14130f;--card:#1e1d18;--ink:#f1efe7;--mute:#9a978b;--line:#33312a;--a:#6fd29c;--a-bg:#17301f;--b:#ff9a76;--b-bg:#3a1f16}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Noto Sans Thai",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Noto Sans Thai","Noto Sans SC",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px}
 header h1{font-size:17px;margin:0;font-weight:650}
-header small{color:var(--mute);display:block;font-weight:400;font-size:12px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:0 14px 10px;border-bottom:1px solid var(--line)}
+.pair select{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 8px;font-size:15px}
+.pair span{color:var(--mute)}
 #log{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px}
 .empty{margin:auto;text-align:center;color:var(--mute);max-width:310px;font-size:14px}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
 .msg{max-width:88%;border-radius:16px;padding:10px 13px}
-.msg.pt{align-self:flex-start;background:var(--pt-bg)}
-.msg.th{align-self:flex-end;background:var(--th-bg)}
+.msg.a{align-self:flex-start;background:var(--a-bg)}
+.msg.b{align-self:flex-end;background:var(--b-bg)}
 .src{font-size:13px;color:var(--mute);margin-bottom:4px}
 .tr{font-size:19px;font-weight:600;overflow-wrap:anywhere}
-.msg.pt .tr{color:var(--th)}.msg.th .tr{color:var(--pt)}
+.msg.a .tr{color:var(--b)}.msg.b .tr{color:var(--a)}
 .rom{font-size:13px;color:var(--mute);margin-top:3px;font-style:italic}
 .rep{margin-top:6px;border:0;background:none;color:var(--ink);font-size:13px;padding:0;opacity:.75}
 .live{text-align:center;color:var(--mute);font-size:14px;font-style:italic;min-height:22px;padding:0 14px}
@@ -36,10 +38,10 @@ footer{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px
 .status{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .status.show{display:grid}
 .lang{border:2px solid transparent;border-radius:14px;padding:16px 8px;font-size:17px;font-weight:650;opacity:.45}
-.lang.pt{background:var(--pt-bg);color:var(--pt)}
-.lang.th{background:var(--th-bg);color:var(--th)}
+.lang.a{background:var(--a-bg);color:var(--a)}
+.lang.b{background:var(--b-bg);color:var(--b)}
 .lang.active{opacity:1;border-color:currentColor}
-.lang.active::after{content:" 🎙";}
+.lang.active::after{content:" 🎙"}
 form{display:flex;gap:8px;margin-top:10px}
 form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px}
 form select,form button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:0 12px;font-size:15px}
@@ -49,19 +51,24 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 </head>
 <body>
 <header>
-  <h1>Tradutor ao vivo<small>Português 🇧🇷 ⇄ ไทย 🇹🇭</small></h1>
+  <h1>Tradutor ao vivo</h1>
   <div><button class="chip" id="auto" aria-pressed="true">🔊 Voz</button> <button class="chip" id="clear">Limpar</button></div>
 </header>
-<main id="log"><div class="empty" id="empty"><b>Toque em “Iniciar conversa” e fale</b>Cada frase é traduzida e falada sozinha. O app alterna o idioma de escuta a cada fala: você fala português, depois ele espera tailandês, e assim por diante. Errou a vez? Toque no idioma que quer ouvir.</div></main>
+<div class="pair">
+  <select id="selA" aria-label="Idioma 1"></select>
+  <span>⇄</span>
+  <select id="selB" aria-label="Idioma 2"></select>
+</div>
+<main id="log"><div class="empty" id="empty"><b>Escolha os idiomas e toque em “Iniciar conversa”</b>Cada frase é traduzida e falada sozinha. O app alterna o idioma de escuta a cada fala. Errou a vez? Toque no idioma que quer ouvir.</div></main>
 <div class="live" id="live"></div>
 <footer>
   <div class="status" id="status">
-    <button class="lang pt" data-l="pt">🇧🇷 Português</button>
-    <button class="lang th" data-l="th">🇹🇭 ไทย</button>
+    <button class="lang a" data-s="a"></button>
+    <button class="lang b" data-s="b"></button>
   </div>
   <button id="go">🎙 Iniciar conversa</button>
   <form id="form">
-    <select id="from"><option value="pt">PT→TH</option><option value="th">TH→PT</option></select>
+    <select id="from"></select>
     <input id="txt" placeholder="Ou digite aqui…" autocomplete="off">
     <button>Traduzir</button>
   </form>
@@ -69,12 +76,53 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 </footer>
 <script>
 const $=id=>document.getElementById(id);
-const BCP={pt:"pt-BR",th:"th-TH"};
-const NAME={pt:"🇧🇷 Português",th:"🇹🇭 ไทย"};
+const LANGS={
+  pt:{n:"Português",f:"🇧🇷",bcp:"pt-BR",tts:"pt-BR"},
+  th:{n:"ไทย (Tailandês)",f:"🇹🇭",bcp:"th-TH",tts:"th"},
+  "zh-CN":{n:"中文 (Chinês)",f:"🇨🇳",bcp:"zh-CN",tts:"zh-CN"},
+  en:{n:"English (Inglês)",f:"🇺🇸",bcp:"en-US",tts:"en"},
+  es:{n:"Español",f:"🇪🇸",bcp:"es-ES",tts:"es"},
+  ja:{n:"日本語 (Japonês)",f:"🇯🇵",bcp:"ja-JP",tts:"ja"},
+  ko:{n:"한국어 (Coreano)",f:"🇰🇷",bcp:"ko-KR",tts:"ko"},
+  vi:{n:"Tiếng Việt (Vietnamita)",f:"🇻🇳",bcp:"vi-VN",tts:"vi"},
+  id:{n:"Indonesia",f:"🇮🇩",bcp:"id-ID",tts:"id"},
+  fr:{n:"Français",f:"🇫🇷",bcp:"fr-FR",tts:"fr"},
+  de:{n:"Deutsch",f:"🇩🇪",bcp:"de-DE",tts:"de"},
+  it:{n:"Italiano",f:"🇮🇹",bcp:"it-IT",tts:"it"},
+  ru:{n:"Русский",f:"🇷🇺",bcp:"ru-RU",tts:"ru"},
+  ar:{n:"العربية (Árabe)",f:"🇸🇦",bcp:"ar-SA",tts:"ar"},
+  hi:{n:"हिन्दी (Hindi)",f:"🇮🇳",bcp:"hi-IN",tts:"hi"}
+};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec=null,wantOn=false,expect="pt",autoSpeak=true,muted=false,muteTimer=null;
+let A="pt",B="th",rec=null,wantOn=false,expect="pt",autoSpeak=true,muted=false,muteTimer=null;
+try{const s=JSON.parse(localStorage.getItem("pair")||"null");if(s&&LANGS[s[0]]&&LANGS[s[1]]&&s[0]!==s[1]){A=s[0];B=s[1]}}catch(e){}
 const note=t=>$("note").textContent=t||"";
-const other=l=>l==="pt"?"th":"pt";
+const other=l=>l===A?B:A;
+const side=l=>l===A?"a":"b";
+const label=l=>LANGS[l].f+" "+LANGS[l].n.split(" (")[0];
+
+/* ---------- seleção de idiomas ---------- */
+function fillSel(sel,val){
+  sel.innerHTML="";
+  for(const c in LANGS){const o=document.createElement("option");o.value=c;o.textContent=LANGS[c].f+" "+LANGS[c].n;sel.append(o)}
+  sel.value=val;
+}
+function refreshPair(){
+  fillSel($("selA"),A);fillSel($("selB"),B);
+  const f=$("from");f.innerHTML="";
+  [[A,B],[B,A]].forEach(([x,y])=>{const o=document.createElement("option");o.value=x;o.textContent=LANGS[x].f+"→"+LANGS[y].f;f.append(o)});
+  document.querySelector(".lang.a").dataset.l=A;document.querySelector(".lang.a").textContent=label(A);
+  document.querySelector(".lang.b").dataset.l=B;document.querySelector(".lang.b").textContent=label(B);
+  try{localStorage.setItem("pair",JSON.stringify([A,B]))}catch(e){}
+  showExpect();
+}
+function changePair(which,val){
+  if(which==="a"){if(val===B)B=A;A=val}else{if(val===A)A=B;B=val}
+  expect=A;refreshPair();
+  if(wantOn&&rec){try{rec.stop()}catch(e){}}
+}
+$("selA").onchange=e=>changePair("a",e.target.value);
+$("selB").onchange=e=>changePair("b",e.target.value);
 
 /* ---------- tradução ---------- */
 async function gtx(q,sl,tl){
@@ -100,7 +148,7 @@ function unlock(){
   try{speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(""))}catch(e){}
 }
 function findVoice(lang){
-  const p=lang==="th"?"th":"pt";
+  const p=LANGS[lang].bcp.slice(0,2).toLowerCase();
   return (window.speechSynthesis?speechSynthesis.getVoices():[]).find(v=>v.lang.replace("_","-").toLowerCase().startsWith(p));
 }
 function hold(on){
@@ -111,7 +159,7 @@ function hold(on){
 function cloudSpeak(text,lang){
   player.onended=()=>hold(false);
   player.onerror=()=>{hold(false);note("Não consegui tocar o áudio da tradução.")};
-  player.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+(lang==="th"?"th":"pt-BR")+"&q="+encodeURIComponent(text.slice(0,190));
+  player.src="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+LANGS[lang].tts+"&q="+encodeURIComponent(text.slice(0,190));
   player.play().catch(()=>{hold(false);note("O navegador bloqueou o som. Toque em 'Ouvir de novo'.")});
 }
 function speak(text,lang){
@@ -121,7 +169,7 @@ function speak(text,lang){
   const v=findVoice(lang);
   if(v&&"speechSynthesis" in window){
     if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text);u.lang=BCP[lang];u.voice=v;
+    const u=new SpeechSynthesisUtterance(text);u.lang=LANGS[lang].bcp;u.voice=v;
     u.onend=()=>hold(false);
     u.onerror=()=>cloudSpeak(text,lang);
     setTimeout(()=>speechSynthesis.speak(u),40);
@@ -133,7 +181,7 @@ async function run(text,from){
   text=text.trim();if(!text)return;
   $("empty")&&$("empty").remove();
   const to=other(from);
-  const m=document.createElement("div");m.className="msg "+from;
+  const m=document.createElement("div");m.className="msg "+side(from);
   m.innerHTML='<div class="src"></div><div class="tr">…</div><div class="rom"></div>';
   m.firstChild.textContent=text;$("log").append(m);$("log").scrollTop=1e9;
   try{
@@ -155,7 +203,7 @@ function setExpect(l,restart){
 }
 function startRec(){
   const l=expect;
-  rec=new SR();rec.lang=BCP[l];rec.interimResults=true;rec.continuous=true;
+  rec=new SR();rec.lang=LANGS[l].bcp;rec.interimResults=true;rec.continuous=true;
   rec.onresult=e=>{
     let interim="";
     for(let i=e.resultIndex;i<e.results.length;i++){
@@ -165,7 +213,7 @@ function startRec(){
         const t=r[0].transcript.trim(),c=r[0].confidence||0;
         if(!t)continue;
         if(c>0&&c<0.45){
-          note("Não entendi bem. Agora ouvindo "+NAME[other(l)]+".");
+          note("Não entendi bem. Agora ouvindo "+label(other(l))+".");
           setExpect(other(l),true);
         }else{
           run(t,l);
@@ -179,6 +227,7 @@ function startRec(){
     if(e.error==="no-speech"||e.error==="aborted")return;
     if(e.error==="not-allowed"||e.error==="service-not-allowed"){wantOn=false;note("Permita o microfone nos ajustes do navegador.")}
     else if(e.error==="network")note("O reconhecimento de voz deste navegador não funciona (comum no Brave). Use Edge, Chrome ou Safari.");
+    else if(e.error==="language-not-supported")note("Este navegador não reconhece "+label(l)+" por voz.");
     else note("Erro do microfone: "+e.error);
   };
   rec.onend=()=>{
@@ -196,7 +245,7 @@ function toggle(){
   if(wantOn){wantOn=false;try{rec.stop()}catch(e){}stopAll();return}
   unlock();note("");
   gtx("oi","pt","th").catch(()=>{});
-  wantOn=true;expect="pt";showExpect();
+  wantOn=true;expect=A;showExpect();
   $("go").classList.add("on");$("go").textContent="⏹ Parar";$("status").classList.add("show");
   startRec();
 }
@@ -208,6 +257,7 @@ $("form").onsubmit=e=>{e.preventDefault();unlock();const v=$("txt").value;$("txt
 $("auto").onclick=e=>{autoSpeak=!autoSpeak;e.currentTarget.setAttribute("aria-pressed",autoSpeak);if(!autoSpeak){try{speechSynthesis.cancel()}catch(x){}player.pause()}};
 $("clear").onclick=()=>document.querySelectorAll(".msg").forEach(x=>x.remove());
 if(!SR){$("go").disabled=true;note("Sem reconhecimento de voz neste navegador. Abra no Edge, Chrome ou Safari.")}
+expect=A;refreshPair();
 </script>
 </body>
 </html>
