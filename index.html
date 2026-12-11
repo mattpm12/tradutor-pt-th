@@ -33,12 +33,13 @@ header small{color:var(--mute);display:block;font-weight:400;font-size:12px}
 footer{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
 #go{width:100%;border:0;border-radius:16px;padding:18px 8px;font-size:18px;font-weight:700;background:var(--ink);color:var(--bg)}
 #go.on{background:#c0392b;color:#fff}
-.status{display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.status.show{display:flex}
-.listen{flex:1;border-radius:14px;padding:10px 12px;font-weight:650;text-align:center}
-.listen.pt{background:var(--pt-bg);color:var(--pt)}
-.listen.th{background:var(--th-bg);color:var(--th)}
-.swap{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:15px}
+.status{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.status.show{display:grid}
+.lang{border:2px solid transparent;border-radius:14px;padding:16px 8px;font-size:17px;font-weight:650;opacity:.45}
+.lang.pt{background:var(--pt-bg);color:var(--pt)}
+.lang.th{background:var(--th-bg);color:var(--th)}
+.lang.active{opacity:1;border-color:currentColor}
+.lang.active::after{content:" 🎙";}
 form{display:flex;gap:8px;margin-top:10px}
 form input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font-size:16px}
 form select,form button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:0 12px;font-size:15px}
@@ -51,12 +52,12 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
   <h1>Tradutor ao vivo<small>Português 🇧🇷 ⇄ ไทย 🇹🇭</small></h1>
   <div><button class="chip" id="auto" aria-pressed="true">🔊 Voz</button> <button class="chip" id="clear">Limpar</button></div>
 </header>
-<main id="log"><div class="empty" id="empty"><b>Toque em “Iniciar conversa” e fale</b>Cada frase é traduzida e falada sozinha. O app alterna o idioma de escuta a cada fala: você fala português, depois ele espera tailandês, e assim por diante. Errou a vez? Toque em ⇄.</div></main>
+<main id="log"><div class="empty" id="empty"><b>Toque em “Iniciar conversa” e fale</b>Cada frase é traduzida e falada sozinha. O app alterna o idioma de escuta a cada fala: você fala português, depois ele espera tailandês, e assim por diante. Errou a vez? Toque no idioma que quer ouvir.</div></main>
 <div class="live" id="live"></div>
 <footer>
   <div class="status" id="status">
-    <div class="listen pt" id="listen">Ouvindo: 🇧🇷 Português</div>
-    <button class="swap" id="swap" title="Trocar idioma de escuta">⇄</button>
+    <button class="lang pt" data-l="pt">🇧🇷 Português</button>
+    <button class="lang th" data-l="th">🇹🇭 ไทย</button>
   </div>
   <button id="go">🎙 Iniciar conversa</button>
   <form id="form">
@@ -146,7 +147,7 @@ async function run(text,from){
 
 /* ---------- escuta com alternância de turnos ---------- */
 function showExpect(){
-  const el=$("listen");el.className="listen "+expect;el.textContent="Ouvindo: "+NAME[expect];
+  document.querySelectorAll(".lang").forEach(b=>b.classList.toggle("active",b.dataset.l===expect));
 }
 function setExpect(l,restart){
   expect=l;showExpect();
@@ -202,7 +203,7 @@ function toggle(){
 
 /* ---------- controles ---------- */
 $("go").onclick=toggle;
-$("swap").onclick=()=>setExpect(other(expect),true);
+document.querySelectorAll(".lang").forEach(b=>b.onclick=()=>{if(b.dataset.l!==expect)setExpect(b.dataset.l,true)});
 $("form").onsubmit=e=>{e.preventDefault();unlock();const v=$("txt").value;$("txt").value="";run(v,$("from").value)};
 $("auto").onclick=e=>{autoSpeak=!autoSpeak;e.currentTarget.setAttribute("aria-pressed",autoSpeak);if(!autoSpeak){try{speechSynthesis.cancel()}catch(x){}player.pause()}};
 $("clear").onclick=()=>document.querySelectorAll(".msg").forEach(x=>x.remove());
