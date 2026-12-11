@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://translate.googleapis.com">
+<link rel="preconnect" href="https://translate.google.com">
 <title>Tradutor ao vivo PT ⇄ TH</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1c1b18;--mute:#77746b;--line:#e3e0d6;--pt:#1f7a4d;--pt-bg:#e4f3ea;--th:#b3401f;--th-bg:#fbe9e2}
@@ -143,6 +145,7 @@ function listen(l){
   if(side===l){wantOn=false;rec&&rec.stop();return}
   if(side)return;
   unlock();note("");
+  gtx("oi","pt","th").catch(()=>{});
   wantOn=true;setSide(l);startRec(l);
 }
 let wantOn=false;
@@ -161,6 +164,7 @@ function startRec(l){
   rec.onerror=e=>{
     if(e.error==="no-speech"||e.error==="aborted")return;
     if(e.error==="not-allowed"||e.error==="service-not-allowed"){wantOn=false;note("Permita o microfone nos ajustes do navegador.")}
+    else if(e.error==="network")note("O reconhecimento de voz deste navegador não funciona (comum no Brave). Use Edge, Chrome ou Safari.");
     else note("Erro do microfone: "+e.error);
   };
   rec.onend=()=>{
